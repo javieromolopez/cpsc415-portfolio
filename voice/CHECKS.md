@@ -155,3 +155,40 @@ Before tagging (November 6, 2026):
 ## What the lab cost
 
 About $0.03 in all: two Whisper sets ($0.00013 each), one Scribe set ($0.0024), two billed eval runs (about $0.001 each), one chat answer ($0.0004), two spoken answers ($0.0077), the browser check (about $0.0025), and two microphone turns ($0.0046). The three timed-out Priya calls may also have been billed.
+
+## Deployed (November 30 milestone)
+
+Host: Vercel, Hobby plan (spec "November 30: hosting"; Cloudflare Pages rejected because the tested loop is Python). The site's own OpenRouter key, with a $2 credit limit, lives only in Vercel's secret store. The steps only Javier can do are in `DEPLOY.md`.
+
+### Before deploying (December 5, 2026, localhost, branch `feature/deploy`)
+- **Page source:** `curl http://localhost:8000/` contains "Javier Romo"; 0 matches for `sk-or`, 0 for `minimax` or `mimo`.
+- **Route caps** (behavior 34), by hand with curl. Each returned its status with no model call:
+  - a 501-character question gave 413, "question too long (501 characters); the limit is 500";
+  - `Origin: https://evil.example` gave 403;
+  - an empty body gave 400;
+  - `Content-Type: video/avi` on `/api/voice` gave 415;
+  - `GET /api/ask` gave 405.
+  - The 4 MB audio cap and the 11th request in a minute are covered by `voice/tests/test_caps.py` (17 no-key tests, all passing).
+- **One real typed question** ("Has Javier shipped anything in Rust or Go?"): "No, the profile does not record any shipped work in Rust or Go…", $0.00042, stopped by answer.
+- **`test_browser.py` against localhost:**
+  - Run 1 **failed**. The speech call's connection was reset by the remote host ("WinError 10054"). The transcript and the answer still came back (the designed behavior), but the test's "speech failed" assertion tripped. Cost $0.00039, no speech billed.
+  - Run 2 **passed** in 8.9 s: no `Authorization` header, nothing sent to `openrouter.ai`, one request to `/api/voice`, an MP3 came back. Cost $0.00625 (stt $0.000027, chat $0.00044, tts $0.0058). The speech file was written to the temp directory and removed afterwards.
+- **Keys:** `grep -rIEc 'sk-or-v1-[A-Za-z0-9]{20,}'` over the working tree gave 0, and `git log -p --all | grep -Ec 'sk-or-v1-[A-Za-z0-9]{20,}'` gave 0. No `.env`, `.vercel/` or `settings.local.json` is tracked.
+- **No-key tests and lint:**
+  - `python -m pytest voice/tests` gave 31 passed, 7 skipped.
+  - `python -m pytest tools/tests` gave 24 passed, 10 skipped.
+  - `ruff check voice tools api` passed.
+  - The two folders must be run separately: both have a `test_eval.py`, which collide in one pytest run. That was already the case before this branch.
+
+### On the live URL
+_Not yet run: waiting for the steps in `DEPLOY.md`._
+
+| Check | Result |
+|---|---|
+| 1. Page source | pending |
+| 2. Network tab | pending |
+| 3. grep of the build and history | pending (clean on the branch, above) |
+| 4. `URL=… pytest test_browser.py` | pending |
+| One adversarial case typed live | pending |
+| Key credit limit | $2 (set by Javier) |
+| WAF rule | 10 requests / 60 s per IP on `/api/` (set by Javier) |
