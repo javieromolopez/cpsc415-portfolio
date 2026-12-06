@@ -246,15 +246,15 @@ Implements the "November 30: hosting" section of `spec.md` (behaviors 32–36). 
 - **The key leaks.** It exists only in Vercel's secret store and in Javier's OpenRouter account. If any check finds it, Javier rotates it.
 - **A cold start plus a voice turn takes longer than 60 s.** Measured turns took 16 s at most; `maxDuration` can go to 300 s on Hobby.
 
-### Questions for Javier before approval
-- *Host:* Vercel, rejecting Cloudflare Pages because the tested loop is Python. Agree?
-- *Tool loop on the live site:* keep the 4-step cap (deviates from "one model call per request"), or turn the tool off for the deployed site?
-- *Key limit:* $2 (about 160 worst-case voice turns)? The course page suggests $5.
-- *The Java chatbot:* `CLAUDE.md` says the Java chatbot replaces the Python one before November 30. This plan deploys the Python one and the spec says so. Agree to record that the Java chatbot is not being built?
+### Questions asked about this plan (answered December 5)
+- *Host?* Vercel, rejecting Cloudflare Pages because the tested loop is Python.
+- *Tool loop on the live site?* Keep it, with the 4-step cap; the deviation from "one model call per request" stays written in the spec.
+- *Key limit?* $2.
+- *The Java chatbot?* Not being built for the deployed site; the Python chatbot is what is deployed, as the spec says.
 
 ### Proof
 - **No-key:** `python -m pytest voice/tests tools/tests -v` passes, including `test_caps.py`.
 - **Local:** `test_browser.py` passes against `python voice/server.py`.
 - **Deployed:** the four checks, in `voice/CHECKS.md`.
 
-**Approved by:** _(waiting for Javier)_
+**Approved by:** Javier Romo, December 5, 2026
