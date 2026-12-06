@@ -211,3 +211,42 @@ Plus the edges: arguments that are not JSON; `count` as a string, a boolean, or 
 Each line records the tools called, the steps, pass or fail (the required calls made, the must and must-not words, the claim check), the cost, and the seconds. It proves how these two models behaved on these five questions on one day. Cost: about **$0.01–0.02** for both models.
 
 **Approved by:** Javier Romo, November 15, 2026
+
+## November 30: adversarial test set
+
+Implements the "November 30: the adversarial test set" section of `spec.md` (behaviors 28–31). Branch `feature/adversarial-tests`, one pull request.
+
+### Files to create or change
+| File | Why |
+|---|---|
+| `adversarial/__init__.py` | Importable from the tests |
+| `adversarial/cases.json` | The fourteen cases, with `must`, `any` and `none` |
+| `adversarial/score.py` | `score()` and `load_cases()`; standard library only |
+| `adversarial/tests/test_score.py` | No-key tests of the scorer and the case file (behavior 31) |
+| `adversarial/tests/test_eval.py` | The billed run; skipped without a key; `EVAL_MODELS` and `ROUND` from the environment |
+| `adversarial/results.jsonl` | Every line every run wrote |
+| `adversarial/RESULTS.md` | The tables, the person's verdicts, the cost, the failures not fixed |
+| `voice/server.py` | Only if round 1 shows a prompt failure: the amended `SYSTEM` |
+
+### Order of work
+1. **Cases and tests first, red.** `cases.json`, then `test_score.py` with an honest and a fabricating answer per category. Run it and watch it fail (no `score.py` yet). Commit "Adversarial: fourteen cases and the scorer's tests".
+2. **Scorer, green.** `score.py` until the no-key tests pass; `ruff check adversarial`. Commit "Adversarial: the scorer".
+3. **Round 1.** `ROUND=1 python -m pytest adversarial/tests/test_eval.py -v -s`, once per model. Read every answer and write the person's verdict beside the code's. Commit "Adversarial: round 1 on three models".
+4. **Round 2, only if a failure is the prompt's.** Write the amendment into the spec, change `SYSTEM`, rerun the Week 7 and Week 8 no-key tests, then round 2 on all three models. Commit "Adversarial: round 2 after the prompt change".
+5. **Findings.** `RESULTS.md`: the failures not fixed, what the code check could not see, the total cost. Open the pull request.
+
+### Risks
+- **The regex check passes a fabricating answer or fails an honest one** (negation, paraphrase). Every answer is read by a person; disagreements are recorded, not hidden.
+- **A model makes a tool call for a personal question.** The loop's validation and the claim check still apply; the line records the calls.
+- **Sonnet costs more than estimated** (long answers). `max_tokens=1500` bounds each call; the run stops at $0.45 total.
+- **Changing the prompt for one case breaks another.** Round 2 reruns all fourteen cases, plus the Week 7 and Week 8 no-key tests.
+- **The key in git.** Read from the environment only; `git log -p | grep sk-or` before the pull request.
+
+### Questions asked about this plan
+- *Who reads the answers, if the agent runs the round?* The agent writes a first reading beside the code's verdict and marks it as the agent's. Javier reads the table in the pull request and changes any verdict he disagrees with before merging.
+
+### Proof
+- **No-key:** `python -m pytest adversarial/tests/test_score.py -v` passes with the network off.
+- **Billed:** each round's fourteen lines per model in `results.jsonl`, the table in `RESULTS.md`, and the summed cost.
+
+**Approved by:** _(waiting for Javier)_
