@@ -211,3 +211,50 @@ Plus the edges: arguments that are not JSON; `count` as a string, a boolean, or 
 Each line records the tools called, the steps, pass or fail (the required calls made, the must and must-not words, the claim check), the cost, and the seconds. It proves how these two models behaved on these five questions on one day. Cost: about **$0.01–0.02** for both models.
 
 **Approved by:** Javier Romo, November 15, 2026
+
+## November 30: hosting
+
+Implements the "November 30: hosting" section of `spec.md` (behaviors 32–36). Branch `feature/deploy`, one pull request.
+
+### Files to create or change
+| File | Why |
+|---|---|
+| `voice/chatbot.py` | `PROFILE`, `SYSTEM`, the lazily created client, `answer()`, `voice_turn()`, moved out of `server.py`; speech written to the temp directory |
+| `voice/caps.py` | `check_request()`, `cors_headers()`, the limits, the in-memory per-IP count |
+| `voice/server.py` | The local server only: imports `chatbot`, calls `check_request`, serves `public/index.html` |
+| `voice/tests/test_caps.py` | No-key tests of behavior 34 and of the handlers with a fake `chatbot` |
+| `api/ask.py`, `api/voice.py` | Vercel's `handler` classes |
+| `public/index.html` | The page, moved from `voice/index.html`, with the heading, the disclosure sentence, the label, `<main>` |
+| `vercel.json` | `includeFiles`, `maxDuration` |
+| `.gitignore` | `.vercel/`, `.env.local` |
+| `DEPLOY.md` | The steps only Javier can do (account, key, secret, WAF rule), in order |
+| `voice/CHECKS.md` | Section "Deployed": the four checks |
+| `tools/tests/test_eval.py` | Only if needed: keep `from server import SYSTEM, client` working |
+
+### Order of work
+1. **Tests first, red.** `voice/tests/test_caps.py` from behavior 34 (no key, no network, fake `chatbot`). Commit "Deploy: the route caps' tests".
+2. **Caps and the split, green.** `caps.py`, `chatbot.py`, the thinner `server.py`. Rerun every no-key test (`voice/tests`, `tools/tests`) and `ruff check voice tools api`. Commit "Deploy: route caps, chatbot split from the local server".
+3. **Functions, page, config.** `api/*.py`, `public/index.html`, `vercel.json`, `.gitignore`. One typed question through the local server to see nothing broke. Commit "Deploy: Vercel functions and the page".
+4. **The checks that need no account.** Page source and network check against the local server (`test_browser.py`), grep of the repository and of `git log -p`. `DEPLOY.md` with Javier's steps. Commit, open the pull request. **Stop here** until Javier has done the steps in `DEPLOY.md`.
+5. **After Javier's steps:** the four checks against the deployed URL, recorded in `voice/CHECKS.md`; one adversarial case typed on the live site.
+
+### Risks
+- **`includeFiles` does not pick up `voice/` or `tools/`** (Vercel's docs describe the option but show no example). The first deploy's function log shows the `ImportError`; the fix is the glob, not the code.
+- **The preview deployment is behind Vercel Authentication** (on by default), so Playwright cannot reach it. The live checks run on the production URL, which means after Javier merges; or Javier turns off protection for previews.
+- **Moving the page breaks the Week 7 local server or `test_browser.py`.** Step 3 runs a typed question locally; step 4 runs `test_browser.py` locally.
+- **The in-memory rate limit gives false comfort.** The spec says what it does not do; the WAF rule is the real limit, and the key's credit limit is the last one.
+- **The key leaks.** It exists only in Vercel's secret store and in Javier's OpenRouter account. If any check finds it, Javier rotates it.
+- **A cold start plus a voice turn takes longer than 60 s.** Measured turns took 16 s at most; `maxDuration` can go to 300 s on Hobby.
+
+### Questions asked about this plan (answered December 5)
+- *Host?* Vercel, rejecting Cloudflare Pages because the tested loop is Python.
+- *Tool loop on the live site?* Keep it, with the 4-step cap; the deviation from "one model call per request" stays written in the spec.
+- *Key limit?* $2.
+- *The Java chatbot?* Not being built for the deployed site; the Python chatbot is what is deployed, as the spec says.
+
+### Proof
+- **No-key:** `python -m pytest voice/tests tools/tests -v` passes, including `test_caps.py`.
+- **Local:** `test_browser.py` passes against `python voice/server.py`.
+- **Deployed:** the four checks, in `voice/CHECKS.md`.
+
+**Approved by:** Javier Romo, December 5, 2026

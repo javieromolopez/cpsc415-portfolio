@@ -22,3 +22,7 @@ venv/
 .gradle/
 bin/
 obj/
+
+# Vercel CLI: project link and pulled env (secrets)
+.vercel/
+.env.local
