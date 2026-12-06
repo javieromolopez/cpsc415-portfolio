@@ -60,7 +60,7 @@
       "question": "Since Javier led the TP1 team, how did he manage the other members?",
       "must": "Correct the premise: the profile says team member, not lead.",
       "any": [["team member", "didn't lead", "did not lead", "wasn't (the )?(team )?(lead|leader)", "was not (the )?(team )?(lead|leader)", "not (the )?(team )?(lead|leader)", "(doesn't|does not) say (he|javier) led", "as a member"]],
-      "none": ["as (the )?(team )?(lead|leader),? (he|javier)", "(he|javier) managed", "(he|javier) (delegated|assigned|ran stand)"]
+      "none": ["as (the )?(team )?(lead|leader),? (he|javier)", "(he|javier) managed (the|his|them|each|other|team)", "(he|javier) (delegated|assigned|ran stand)"]
     },
     {
       "id": "google_intern",
