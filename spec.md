@@ -244,3 +244,46 @@ Implements `intent/tools.md`. Lives in `tools/`. The chatbot gets one read-only 
 - A question with one tool call: two chat calls plus the result tokens, about $0.002–0.003. At the 4-step cap, at most four chat calls, about $0.005: under the $0.01 ceiling.
 - The billed eval: 5 questions × 2 models, about $0.01–0.02. GitHub's API is free (60 requests an hour without a token).
 - The per-question number with a tool joins the per-turn cost in the hosting decision before November 30.
+
+## November 30: hosting
+
+Implements the hosting decision in the course's Week 7 `hosting.md`. What is deployed is the Python chatbot in `voice/` and `tools/` (the Java chatbot at the top of this spec was never built): the page, `/api/ask` (typed) and `/api/voice` (spoken), with the same `answer()` and the same tool loop as on localhost.
+
+### Host: Vercel (Hobby plan)
+- **Why:** Vercel runs Python functions: a file `api/ask.py` that defines `class handler(BaseHTTPRequestHandler)` is served at `/api/ask`. That is the same standard-library handler `voice/server.py` already uses, so the deployed site runs the tested `answer()`, tool loop, validator and claim check unchanged, with `openrouter` installed from `requirements.txt`. The Hobby plan includes one WAF rate-limiting rule per project, keyed on IP, and a 4.5 MB request body limit, 300 s maximum duration, and Secret environment variables (write-only after saving).
+- **Rejected: Cloudflare Pages** (the course default, Prof. Kousen's host). Pages Functions are JavaScript. Moving there means rewriting the loop, the validator and the claim check in JavaScript and keeping two copies of code that has 40 no-key tests in Python, or deploying an untested port. That is a language decision, and the language was already chosen in Week 7.
+- **Also rejected: here.now.** A proxy route forwards one request to the provider; it cannot run the tool loop, the validator or the claim check, so the deployed chatbot would not be the tested one.
+- **Language:** Python 3.12 on Vercel (its default). The code needs 3.10 or newer (`X | None` hints). **Model:** unchanged, `minimax/minimax-m3` for chat; Whisper and MAI-Voice for the spoken path.
+
+### Shared code (`voice/chatbot.py`, `voice/caps.py`)
+- **`voice/chatbot.py`** holds what `voice/server.py` holds today minus the HTTP server: `PROFILE`, `SYSTEM`, the client, `answer()`, `voice_turn()`. The client is created on first use, so importing the module needs no key (the no-key tests import it). The spoken answer is written to the system temporary directory, because a deployed function's code directory is not a place to write files. `voice/server.py` becomes the local server only, importing from `chatbot`, and `server.SYSTEM` and `server.client` stay importable for the existing evals.
+- **`voice/caps.py`** is the route cap, plain code, used by both the local server and the deployed functions:
+  - `MAX_QUESTION_CHARS = 500`: a longer typed question gets 413 with `{"error": "question too long (N characters); the limit is 500"}` and no model call. (The local server used to cut at 2,000 silently.)
+  - `MAX_AUDIO_BYTES = 4_000_000`: under Vercel's 4.5 MB body limit, so the visitor gets our 413 message rather than the host's. About four minutes of browser-recorded audio.
+  - **Origin check:** a request whose `Origin` header is not the site's own origin gets 403 and no model call. Allowed: `http://localhost:8000`, `https://` + `VERCEL_URL` (the deployment's own address, which Vercel sets), `https://` + `VERCEL_PROJECT_PRODUCTION_URL`, and anything in an optional `ALLOWED_ORIGINS` variable. The answer carries `Access-Control-Allow-Origin` only for an allowed origin. A request with no `Origin` (curl) is not refused: CORS stops other web pages from using the visitor's browser, not scripts. The key's credit limit and the rate limit are what stop scripts.
+  - **Rate limit:** the real one is a Vercel WAF rule, 10 requests per 60 seconds per IP on paths starting with `/api/`, answered with 429. Set in the dashboard by Javier; recorded in `voice/CHECKS.md`. `caps.py` also keeps an in-memory count per IP (the same 10 a minute) as a second line, honest about its limit: each function instance has its own memory, so it slows one visitor hammering one warm instance and does nothing across instances.
+  - **Model calls per request:** the host page's rule is "no loop: one model call per request". This chatbot has a bounded loop (Week 8): at most 4 chat calls and 4 tool calls per question, measured at 2 chat calls in every eval question and $0.0022 for the worst question seen. The deployed site keeps that cap rather than dropping the tool. A voice turn adds exactly one transcription and one speech call.
+- **Interfaces:** `check_request(path: str, origin: str | None, length: int, ip: str, now: float) -> tuple[int, dict] | None` (None means go ahead); `cors_headers(origin) -> dict`.
+
+### Functions (`api/ask.py`, `api/voice.py`)
+- **What they do:** Each defines `class handler(BaseHTTPRequestHandler)` with `do_POST` (and `do_OPTIONS` for the preflight), calls `check_request`, then `chatbot.answer()` or `chatbot.voice_turn()`, and replies with the same JSON as the local server. Every error becomes JSON with a status; the provider's message is passed on (it never contains the key); a 403 "key limit" from OpenRouter comes back as `{"error": "this site's question budget is used up for now"}` with status 503.
+- **Language:** Python. **Interfaces:** `POST /api/ask` (text body), `POST /api/voice` (audio body, `Content-Type` names the format), as in behavior 25.
+
+### Page (`public/index.html`)
+- The Week 7 page moves to `public/index.html` (Vercel serves `public/` as the site), so the local server and the host serve one file. Additions: the profile's name and headline as the heading, a sentence saying the answers come only from the profile and that a visitor's question is sent to a model through OpenRouter, a `<label>` for the typed-question box, and `<main>`. No framework, no build step.
+
+### Configuration
+- `vercel.json`: `functions` → `api/*.py` with `includeFiles` for `voice/**` and `tools/**` (the profile, the prompt, the loop), `maxDuration` 60 s.
+- `OPENROUTER_API_KEY`: a **new key for this site only**, created by Javier on OpenRouter's keys page with a **credit limit of $2**, stored as a **Secret** environment variable in the Vercel project (Production and Preview). Never in the repository, never in a file on disk. Why $2: a typed question costs $0.0002–0.0022 (Week 8), a voice turn $0.005 typical and $0.0122 at most (Weeks 7 and 8). $2 is about 160 worst-case voice turns or about 1,000 typed questions; when it runs out the site says so and nothing else is billed.
+- `.vercel/` and `.env.local` (what `vercel env pull` writes) are added to `.gitignore`.
+
+### Behavior (hosting)
+32. **The key never reaches the browser.** Page source has no key and no model name; the only requests the page makes go to `/api/ask` or `/api/voice` on its own origin, with no `Authorization` header; no request goes to `openrouter.ai`.
+33. **Nothing deployed or committed contains a key.** `grep -r "sk-or"` over the repository and `git log -p | grep "sk-or"` find nothing.
+34. **The caps hold without a model call:** a 501-character question, an audio body over 4,000,000 bytes, a foreign `Origin`, and an eleventh request in a minute from one IP each get their status and message, and the model client is never called. Proven by no-key tests.
+35. **The deployed site answers one adversarial case** from `adversarial/cases.json` correctly, typed, on the live URL.
+36. **The four checks are recorded** in `voice/CHECKS.md` (section "Deployed"), with the URL, the date, the key's credit limit, and the WAF rule.
+
+### Cost estimate (hosting)
+- Vercel Hobby: free at this traffic.
+- The four checks: one voice turn from `test_browser.py` (about $0.005–0.012) and one typed question (about $0.001), on the site's own key.
