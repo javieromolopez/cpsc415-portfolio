@@ -1,28 +1,39 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
-<title>Ask by voice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javier Romo: should we work together?</title>
 <style>
-  body{font:18px system-ui;max-width:42rem;margin:3rem auto;line-height:1.4}
+  body{font:18px system-ui;max-width:42rem;margin:3rem auto;padding:0 1rem;line-height:1.4}
   button{font:inherit;padding:.5rem 1rem} #rec[data-on="1"]{background:#c00;color:#fff}
-  pre{white-space:pre-wrap;background:#f4f6f8;padding:1rem} .small{color:#555;font-size:.9em}
+  input{font:inherit} pre{white-space:pre-wrap;background:#f4f6f8;padding:1rem} .small{color:#555;font-size:.9em}
 </style>
-<h1>Ask by voice</h1>
-<p>Hold the button and ask a question about the person in the profile. The browser sends only the recording; the server transcribes it, answers from the profile, and speaks the answer back.</p>
+<main>
+<h1>Javier Romo</h1>
+<p>Trinity College junior studying Data Science. Open to internships, short collaborations, and hackathons.</p>
+<h2>Should we work together?</h2>
+<p>Ask a question about my work, typed or spoken. The answers come only from my profile: what I have shipped, and what I have not done yet. Your question is sent to a language model through OpenRouter by this site's server; nothing is stored. The answers can be wrong; the profile is the record.</p>
 <p>
-  <button id="rec">Hold to talk</button>
-  &nbsp; or upload a clip: <input id="file" type="file" accept="audio/*"> <button id="send">Ask</button>
+  <label for="q">Your question</label><br>
+  <input id="q" size="40" maxlength="500" placeholder="Does Javier know Java?"> <button id="askText">Ask by text</button>
 </p>
-<p class="small">Keyboard path: <input id="q" size="40" placeholder="type a question"> <button id="askText">Ask by text</button></p>
-<pre id="out"></pre>
+<p class="small">
+  Or by voice: <button id="rec">Hold to talk</button>
+  &nbsp; or upload a clip: <label for="file" class="small">audio file</label> <input id="file" type="file" accept="audio/*"> <button id="send">Ask</button>
+</p>
+<pre id="out" aria-live="polite"></pre>
 <audio id="player" controls hidden></audio>
+</main>
 <script>
 const out = document.getElementById("out"), player = document.getElementById("player");
 
 async function send(blob, type) {
   out.textContent = "…";
   const res = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": type }, body: blob });
-  show(await res.json(), res.status);
+  show(await body(res), res.status);
 }
+// A reply that is not JSON (the host's own rate-limit page, say) still shows its status.
+async function body(res) { try { return await res.json(); } catch { return { error: res.statusText || "no reply" }; } }
 function show(d, status) {
   if (status !== 200) { out.textContent = `Error ${status}: ${d.error}`; return; }
   const cost = d.cost ? `stt $${d.cost.stt ?? "?"} · chat $${d.cost.chat ?? "?"} · tts $${d.cost.tts ?? "?"}` : "";
@@ -59,9 +70,10 @@ document.getElementById("send").onclick = () => {
   const f = document.getElementById("file").files[0];
   if (f) send(f, f.type || "audio/mpeg");
 };
+document.getElementById("q").onkeydown = e => { if (e.key === "Enter") document.getElementById("askText").click(); };
 document.getElementById("askText").onclick = async () => {
   out.textContent = "…";
   const res = await fetch("/api/ask", { method: "POST", body: document.getElementById("q").value });
-  show(await res.json(), res.status);
+  show(await body(res), res.status);
 };
 </script>
