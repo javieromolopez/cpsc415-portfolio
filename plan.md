@@ -249,4 +249,4 @@ Implements the "November 30: the adversarial test set" section of `spec.md` (beh
 - **No-key:** `python -m pytest adversarial/tests/test_score.py -v` passes with the network off.
 - **Billed:** each round's fourteen lines per model in `results.jsonl`, the table in `RESULTS.md`, and the summed cost.
 
-**Approved by:** _(waiting for Javier)_
+**Approved by:** Javier Romo, December 5, 2026
