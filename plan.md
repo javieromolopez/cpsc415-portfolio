@@ -297,3 +297,34 @@ Implements the "November 30: hosting" section of `spec.md` (behaviors 32–36). 
 - **Deployed:** the four checks, in `voice/CHECKS.md`.
 
 **Approved by:** Javier Romo, December 5, 2026
+
+## December 13: portfolio final
+
+Implements "December 13: language change" and "Profile annotations" in `spec.md`. Branch `feature/portfolio-final`, one pull request. No new code: data and documents only.
+
+### Files to create or change
+| File | Why |
+|---|---|
+| `voice/profile.json` | The four-question annotation on every project; TP2 and the portfolio itself added; each teammate's share in TP1 and TP2; what the course provided in Disaster Response and the Contacts App; `not_yet` grown from 3 to 8 entries, each with a reason |
+| `spec.md` | The Java components marked superseded and why; the profile's new cost |
+| `CLAUDE.md` | Python commands; the Java-chatbot line removed |
+| `README.md` | The template replaced: what the site is, the live URL, where each artifact is, how to run it |
+| `ANNOTATION.md` | The four questions per component, drafted by the agent from CHECKS.md and RESULTS.md, rewritten by Javier |
+
+### Order of work
+1. Draft the profile annotations from each project's own repository files (README, CHECKS, ANNOTATION, spec); for the two CPSC 215 projects, from the assignment and source files in Javier's OneDrive.
+2. Javier reads the profile and corrects any line; every claim must be traceable to a file or to Javier.
+3. Spec, CLAUDE.md, README; ANNOTATION.md draft for Javier to rewrite.
+4. No-key tests (`voice/tests`, `tools/tests`, `adversarial/tests`) with the key unset; ruff.
+5. Reviewing agent against REVIEW.md; Javier merges. The live URL goes into README.md after deployment.
+
+### Risks
+- **A wrong line in the profile becomes a confident false claim.** The source files corrected two of the old profile's lines (the Disaster Response map and the Contacts App's tree classes). Mitigation: step 2, and every annotation names only what its repository records.
+- **The prompt triples in size.** About 3,900 tokens: cheap on M3, but answers may lean on annotation text. Mitigation: one adversarial case typed on the live site after deployment (behavior 35).
+- **ANNOTATION.md must be Javier's.** The template says it is written by him and the Comprehension Defense asks these questions; the draft carries a box saying so until he rewrites it.
+
+### Proof
+- `python -c "import json; json.load(open('voice/profile.json'))"`, and every project has `what`, `why`, `breaks` and `learned`.
+- The three no-key suites pass with the key unset; ruff passes.
+
+**Approved by:** Javier Romo, December 13, 2026 (the plan to finish the portfolio, approved in the Claude Code session)
