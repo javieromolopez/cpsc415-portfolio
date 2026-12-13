@@ -150,7 +150,7 @@
     {
       "name": "Disaster Response Pipeline",
       "when": "Spring 2026",
-      "role": "solo, in a course project whose data model, file reading and writing, application wiring, datasets, map page and tests were provided",
+      "role": "solo, in a course project whose data model, file reading and writing, application wiring, datasets, map page and tests were provided; used Gemini in the browser as a reference for Java JDK types and to fix compile errors, with no coding agent",
       "what": "An earthquake response engine that processes an interleaved stream of found-person and missing-person reports, matches them by DNA profile, triages victims, and computes the disaster zone from GPS data.",
       "stack": [
         "Java"
