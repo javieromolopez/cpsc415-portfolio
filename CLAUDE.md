@@ -29,7 +29,7 @@ Run the three test folders separately: `voice/tests` and `tools/tests` both cont
 - Write or update `intent/` and `spec.md` before code. Get `plan.md` approved before implementing.
 - One feature per branch and pull request, reviewed against `REVIEW.md` by a separate agent; Javier merges. Never push to `main` directly.
 - Never commit `.env`, `.env.local`, `.vercel/` or `.claude/settings.local.json`. The deployed site's key lives only in Vercel's secret store.
-- The model never runs anything. Every tool request is validated and run (or refused) by our code; every problem goes back to the model as a result, not an exception. The loop has a step cap (4).
+- The model never runs anything. Every tool request is validated and run (or refused) by our code; every problem goes back to the model as a result, not an exception. Tools with side effects are never run on the model's request alone. The loop has a step cap (4).
 - No model call inside a test that runs without a key; the billed evals are separate and skipped when OPENROUTER_API_KEY is unset. Unset the key before running the suites to avoid billing.
 - Transcription and speech calls are billed: one transcription per clip, one speech call per answer, never a model call inside a loop of tests. Fixture clips are WAV; expected.json is written by a person before the model hears it.
 - The spoken answer is the chatbot's answer: the refuse-to-fabricate rule applies to what is said aloud exactly as to what is typed.
