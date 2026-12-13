@@ -190,5 +190,5 @@ _Not yet run: waiting for the steps in `DEPLOY.md`._
 | 3. grep of the build and history | pending (clean on the branch, above) |
 | 4. `URL=… pytest test_browser.py` | pending |
 | One adversarial case typed live | pending |
-| Key credit limit | $2 (set by Javier) |
-| WAF rule | 10 requests / 60 s per IP on `/api/` (set by Javier) |
+| Key credit limit | pending: $2, to be set by Javier (`DEPLOY.md` step 2) |
+| WAF rule | pending: 10 requests / 60 s per IP on `/api/`, to be set by Javier (`DEPLOY.md` step 4) |

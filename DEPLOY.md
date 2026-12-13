@@ -3,8 +3,8 @@
 Everything in the repository is ready (spec "November 30: hosting"). These steps need Javier's own accounts, so the agent stopped here. Do them in order. **Never paste the key into a file, a commit, a chat, or a terminal command that is saved in shell history.**
 
 ## 1. Merge order
-1. Review and merge PR #1 (adversarial tests). It changes the grounding prompt in `voice/server.py`.
-2. Rebase `feature/deploy` on `main` (or ask the agent to). The prompt amendment must be carried into `voice/chatbot.py`, where `SYSTEM` now lives.
+1. ~~Review and merge PR #1 (adversarial tests).~~ Done December 13 (merge commit `c56c04d`).
+2. ~~Rebase `feature/deploy` on `main`.~~ Done December 13; the prompt amendment is in `voice/chatbot.py`, where `SYSTEM` now lives.
 3. Review and merge the deploy PR. Production deploys from `main`.
 
 ## 2. A key for this site only (OpenRouter)
@@ -17,7 +17,7 @@ Everything in the repository is ready (spec "November 30: hosting"). These steps
 2. **Add New → Project →** import `javieromolopez/cpsc415-portfolio`.
 3. Framework preset: **Other**. Root directory: the repository root. Leave the build and output settings empty: `public/` is served as the site, and `api/ask.py` and `api/voice.py` become the functions.
 4. Before the first deploy, open **Environment Variables**:
-   - Key `OPENROUTER_API_KEY`, value = the key from step 2, **Type: Secret**, environments **Production** (and **Preview** if you want to test a branch).
+   - Key `OPENROUTER_API_KEY`, value = the key from step 2, marked **Sensitive**, environments **Production** (and **Preview** if you want to test a branch).
    - Optional: `CHAT_MODEL` is not needed; the default is `minimax/minimax-m3`.
 5. **Deploy.** Note the production URL (for example `https://cpsc415-portfolio.vercel.app`).
 

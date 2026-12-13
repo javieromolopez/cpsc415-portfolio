@@ -342,6 +342,15 @@ Implements the hosting decision in the course's Week 7 `hosting.md`. What is dep
 35. **The deployed site answers one adversarial case** from `adversarial/cases.json` correctly, typed, on the live URL.
 36. **The four checks are recorded** in `voice/CHECKS.md` (section "Deployed"), with the URL, the date, the key's credit limit, and the WAF rule.
 
+### Amended after the review of PR #2 (December 13)
+The reviewing agent found three places where the code and this section disagreed and two cases this section did not cover. The code was kept where it was the better choice, and the spec now says so:
+- **`vercel.json` bundles `voice/*.py`, `voice/profile.json` and `tools/*.py`**, not `voice/**` and `tools/**`. Every import is one of those files; the narrower glob keeps the fixture clips, the recorded MP3s and the tests out of the function.
+- **Allowed origins also include `http://127.0.0.1:8000`** (the same local server under its other name) **and `https://` + `VERCEL_BRANCH_URL`** (a preview deployment's branch address, so a branch can be tested on the host).
+- **A typed body over 2,000 bytes is refused before it is read**, with `{"error": "question too long (N bytes); the limit is 500 characters"}`: 2,000 bytes is the most 500 characters can take in UTF-8, so counting characters would mean reading a body of any size first. A body that is read and is over 500 characters still gets the "(N characters)" message.
+- **An empty recording gets 400** `{"error": "the recording is empty"}` and no model call: transcribing nothing would still be billed.
+- **The visitor's address comes from the host's header only on Vercel** (`VERCEL` is set there). Locally `X-Forwarded-For` is a header the client writes, so the local server uses the socket's address. The in-memory limiter also forgets addresses whose window is empty.
+All five have no-key tests in `voice/tests/test_caps.py`.
+
 ### Cost estimate (hosting)
 - Vercel Hobby: free at this traffic.
 - The four checks: one voice turn from `test_browser.py` (about $0.005–0.012) and one typed question (about $0.001), on the site's own key.

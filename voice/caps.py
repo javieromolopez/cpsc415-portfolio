@@ -36,6 +36,8 @@ class RateLimiter:
         if len(q) >= self.rate:
             return False
         q.append(now)
+        for other in [k for k, v in self.hits.items() if k != ip and v and v[-1] <= now - self.window]:
+            del self.hits[other]                     # forget idle addresses, so a warm instance's memory stays small
         return True
 
 
@@ -90,9 +92,11 @@ def handle(path: str, headers, read, ip: str, answer, voice_turn, limiter=LIMITE
             fmt = FORMATS.get(ctype)
             if not fmt:
                 return 415, {"error": f"unsupported audio type {ctype!r}; send one of {sorted(FORMATS)}"}, extra
+            if length == 0:
+                return 400, {"error": "the recording is empty"}, extra
             return 200, voice_turn(read(length), fmt), extra
         if length > MAX_QUESTION_CHARS * 4:          # 4 bytes is the most one character takes in UTF-8
-            return 413, {"error": f"question too long; the limit is {MAX_QUESTION_CHARS} characters"}, extra
+            return 413, {"error": f"question too long ({length} bytes); the limit is {MAX_QUESTION_CHARS} characters"}, extra
         question = read(length).decode("utf-8", errors="replace").strip()
         if not question:
             return 400, {"error": "send the question as the request body"}, extra
@@ -108,12 +112,14 @@ def handle(path: str, headers, read, ip: str, answer, voice_turn, limiter=LIMITE
         return 502, {"error": msg[:500]}, extra
 
 
-def client_ip(handler) -> str:
-    """The visitor's address: the host's header when deployed, the socket's address locally."""
-    for name in ("x-real-ip", "x-forwarded-for"):
-        value = handler.headers.get(name)
-        if value:
-            return value.split(",")[0].strip()
+def client_ip(handler, env=os.environ) -> str:
+    """The visitor's address: the host's header on Vercel, the socket's address locally (where any
+    header is one the client wrote, so it could dodge the limit)."""
+    if env.get("VERCEL"):
+        for name in ("x-real-ip", "x-forwarded-for"):
+            value = handler.headers.get(name)
+            if value:
+                return value.split(",")[0].strip()
     return handler.client_address[0]
 
 
