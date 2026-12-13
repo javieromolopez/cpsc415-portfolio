@@ -19,6 +19,7 @@ Everything in the repository is ready (spec "November 30: hosting"). These steps
 4. Before the first deploy, open **Environment Variables**:
    - Key `OPENROUTER_API_KEY`, value = the key from step 2, marked **Sensitive**, environments **Production** (and **Preview** if you want to test a branch).
    - Optional: `CHAT_MODEL` is not needed; the default is `minimax/minimax-m3`.
+   - Recommended: `GITHUB_TOKEN`, marked **Sensitive**. Without it GitHub allows 60 requests an hour per address, and Vercel functions share addresses, so `recent_commits` can quietly stop working. Create it at https://github.com/settings/personal-access-tokens → **Fine-grained token**, repository access **Public repositories (read-only)**, no other permissions, expiry 30–90 days.
 5. **Deploy.** Note the production URL (for example `https://cpsc415-portfolio.vercel.app`).
 
 ## 4. The rate limit (Vercel Firewall)
