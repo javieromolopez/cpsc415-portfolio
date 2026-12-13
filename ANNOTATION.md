@@ -91,7 +91,7 @@ The page in `public/` and two Python functions, `/api/ask` and `/api/voice`, on 
 - **When the $2 runs out,** the site says "this site's question budget is used up for now" until it's topped up.
 - **GitHub's rate limit** without `GITHUB_TOKEN` (see the tool).
 - **Other provider errors** (a 429 or a timeout) come back as a 502 with the provider's raw message, which isn't friendly to a visitor.
-- **Not yet verified live** (December 13): the four checks in `voice/CHECKS.md` ("On the live URL") are pending until the site is deployed. Everything above about the key and the limits is the design, checked on localhost.
+- **Verified live on December 13, not proven forever:** the four checks passed on https://cpsc415-portfolio.vercel.app/ (`voice/CHECKS.md`, "On the live URL"), the firewall answered 429 after the limit, and the live bot refused an injection. A check is a snapshot: a later deploy, a provider change or a spent budget can break what passed today.
 
 **What did I learn?**
 A browser can't keep a secret. Anything in the page can be read, so the key stays on the server, and the proof is the page source and the network tab, not the fact that the site works. And the limits that matter are the ones outside my code, the firewall and the key's credit cap, because serverless instances don't share memory.
