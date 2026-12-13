@@ -46,3 +46,16 @@ Three checks I can perform by hand:
 - **Evaluation suite.** A concrete eval covering the three Success checks above (plus adversarial cases) needs to be designed in the spec stage. The course's `*Eval.java` test convention is the likely home for it.
 
 **Approved by:** Javier Romo, October 4, 2026
+
+## Amended December 13, 2026: what was actually built
+
+The intent above was approved on October 4, before the Week 7 and Week 8 labs and the November 30 milestones. Where it and the built site disagree, this amendment is the intent now; the text above is kept as the original record.
+
+- **Language:** Python, not Java. The Java chatbot was never built; the voice path (Week 7), the tool loop (Week 8), the adversarial scorer and the route caps were all built and tested in Python, and Vercel runs the Python handler unchanged (`spec.md`, "December 13: language change").
+- **Model:** `minimax/minimax-m3` answers, chosen on the adversarial set over `xiaomi/mimo-v2.6-flash` and `anthropic/claude-sonnet-5.5` (`adversarial/RESULTS.md`). The October choice of MiMo is superseded.
+- **Runtime:** two Python functions on Vercel (`api/ask.py`, `api/voice.py`) and a plain HTML page in `public/`, not a hand-written Java server. Deployment is in scope since the November 30 milestone (`intent/hosting.md`).
+- **What a visitor can do grew:** ask aloud as well as type (`intent/voice.md`), and ask what Javier has worked on lately through one read-only tool (`intent/tools.md`).
+- **Profile:** `voice/profile.json`, with the four-question annotation on every project and a "not yet" list of eight.
+- **Unchanged:** the goal, both audiences, the three success checks (not-yet, fabrication, shipped work), "open to frontend-heavy work as something to learn", and everything in "Not in scope". All three success checks are part of the adversarial set or the live checks in `voice/CHECKS.md`.
+
+**Approved by:** Javier Romo, December 13, 2026

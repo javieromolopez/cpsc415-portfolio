@@ -35,3 +35,5 @@ Recruiters, engineering managers, and classmates visiting the portfolio. Today t
 - Which comparison model (with tool support) to run the eval on: settled in the spec.
 
 **Approved by:** Javier Romo, November 10, 2026
+
+**Amended December 13, 2026:** the Java chatbot was never built. The Python chatbot answers, with Javier's own profile in `voice/profile.json` since November 10 (`spec.md`, "December 13: language change"; `intent/profile-site.md`, "Amended December 13, 2026").

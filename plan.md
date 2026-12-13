@@ -328,3 +328,19 @@ Implements "December 13: language change" and "Profile annotations" in `spec.md`
 - The three no-key suites pass with the key unset; ruff passes.
 
 **Approved by:** Javier Romo, December 13, 2026 (the plan to finish the portfolio, approved in the Claude Code session)
+
+## December 13: live checks and the last documents
+
+Branch `feature/final-checks`, one pull request, after PR #3 was merged and Vercel deployed `0055a9e`.
+
+| File | Why |
+|---|---|
+| `voice/CHECKS.md` | The four checks on the live URL, the live caps, the firewall rule and one adversarial case (behaviors 35, 36) |
+| `README.md` | The live URL |
+| `ANNOTATION.md` | Hosting's "not yet verified live" line replaced by the live results |
+| `intent/profile-site.md` | A dated amendment: Python, M3, Vercel, voice and the tool |
+| `intent/adversarial.md`, `intent/hosting.md` | The two stages that had a spec and a plan but no intent, written after the fact and marked as such |
+
+Proof: the checks above, run against the live site with the coursework key unset; no-key suites and ruff on the branch.
+
+**Approved by:** Javier Romo, December 13, 2026 (steps A–D in the Claude Code session)

@@ -2,7 +2,7 @@
 
 A personal site with a chatbot that answers one question from a visitor: *should we work together?* It answers only from a profile Javier wrote (`voice/profile.json`), says plainly when something is on his "not yet" list, and declines when the profile does not cover a question. You can type a question or ask it aloud.
 
-**Live site:** LIVE_URL
+**Live site:** https://cpsc415-portfolio.vercel.app/
 
 CPSC 415 (AI Integration, Trinity College), Fall 2026, individual portfolio.
 

@@ -1,11 +1,13 @@
 # Deploying the site (Vercel)
 
+**Done December 13, 2026:** live at https://cpsc415-portfolio.vercel.app/, checks recorded in `voice/CHECKS.md` ("On the live URL"). The steps below are kept as the record and for redeploying.
+
 Everything in the repository is ready (spec "November 30: hosting"). These steps need Javier's own accounts, so the agent stopped here. Do them in order. **Never paste the key into a file, a commit, a chat, or a terminal command that is saved in shell history.**
 
 ## 1. Merge order
 1. ~~Review and merge PR #1 (adversarial tests).~~ Done December 13 (merge commit `c56c04d`).
 2. ~~Rebase `feature/deploy` on `main`.~~ Done December 13; the prompt amendment is in `voice/chatbot.py`, where `SYSTEM` now lives.
-3. Review and merge the deploy PR. Production deploys from `main`.
+3. ~~Review and merge the deploy PR.~~ Done December 13 (PR #2, merge commit `039d3d3`). Production deploys from `main`.
 
 ## 2. A key for this site only (OpenRouter)
 1. Open https://openrouter.ai/settings/keys → **Create Key**.
