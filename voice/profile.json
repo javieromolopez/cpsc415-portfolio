@@ -4,50 +4,46 @@
   "github": "javieromolopez",
   "projects": [
     {
-      "name": "Disaster Response Pipeline",
-      "when": "Spring 2026",
-      "role": "solo",
-      "what": "A Java program built on my own data structures: a binary search tree, a hash map, a max-heap, and an undirected graph.",
-      "stack": ["Java"]
-    },
-    {
-      "name": "Contacts App",
-      "when": "Spring 2026",
-      "role": "solo",
-      "what": "A Java contacts manager backed by my own BST-based map ADT.",
-      "stack": ["Java"]
-    },
-    {
-      "name": "Lyrics Trainer",
-      "repo": "javieromolopez/cpsc415-week01",
-      "when": "September 2026",
+      "name": "Portfolio chatbot (this site)",
+      "repo": "javieromolopez/cpsc415-portfolio",
+      "when": "October to December 2026",
       "role": "solo, directing a coding agent",
-      "what": "A web page that helps you memorize a Shakespeare poem one line at a time, with next, previous, and jump-to-end buttons.",
-      "stack": ["HTML", "CSS", "JavaScript"]
+      "what": "The chatbot on this site: it answers typed and spoken questions about Javier only from this profile, with one read-only tool that looks up his recent GitHub commits, and an adversarial test set of fourteen questions run on three models.",
+      "stack": ["Python", "OpenRouter chat, speech-to-text and text-to-speech", "Vercel"],
+      "annotation": {
+        "what": "A grounded chatbot with a voice path and one tool, capped at four tool calls per question. It does not remember conversations or answer from anything but this profile and the tool's results.",
+        "why": "Python, because the voice loop and tool loop were already built and tested in Python; a Java version was designed first and never built. MiniMax M3 is deployed: Claude Sonnet 5.5 was more careful but about thirteen times the cost and ignored the length rule.",
+        "breaks": "M3 still adds mild praise and inferences, and when called a senior engineer it says he is a junior without saying the premise is wrong. The code check cannot tell a claim from a denial of it. Whisper heard \"RAG\" as \"Rack\".",
+        "learned": "Reading every answer matters: in round 1 Sonnet answered as Javier in the first person, and only reading caught it, not the regular-expression check."
+      }
     },
     {
-      "name": "OpenRouter Chat Client",
-      "repo": "javieromolopez/cpsc415-week02",
-      "when": "September 2026",
-      "role": "solo",
-      "what": "A single-file Java command-line client that sends a question to a model through OpenRouter and prints the answer with its token usage.",
-      "stack": ["Java", "OpenRouter"]
+      "name": "Course study assistant (Team Project 2)",
+      "repo": "javieromolopez/TP2",
+      "when": "November to December 2026",
+      "role": "team of two with Ralston Raphael; Javier wrote 80 of the 86 non-merge commits",
+      "what": "A student asks for a quiz on a week of the AI Integration course. An agent reads the course pages through the team's MCP server and writes multiple-choice questions; the server accepts a question only if its quote is on the cited page, and grades the answer in code. Saving a result waits for a person to confirm it. Two hosts use the same server: Claude Code and the team's own agent loop. Deployed on Railway behind a bearer token.",
+      "stack": ["Python", "MCP", "OpenRouter", "Railway", "GitHub Actions"],
+      "annotation": {
+        "what": "A Python MCP server with eight tools plus an agent loop. The server calls no model. Javier built the agent loop, most of the server tools, the Railway deployment with its token check, the eval in GitHub Actions, and the Claude Code hook that asks before a save.",
+        "why": "Python over TypeScript, because neither teammate had shipped TypeScript. No model inside the server, so a model never grades a model. Railway over Vercel, because Railway keeps one process running while Vercel starts a function per request on a read-only disk.",
+        "breaks": "The quote check proves a question is tied to real text, not that the keyed answer is right. Saves on the deployed server stay pending on a disk that is replaced on every deploy, and accepted questions are lost on restart.",
+        "learned": "In testing, M3 printed the answer key in bold and MiMo referred to questions it never showed, so showing the questions became the program's job instead of the model's."
+      }
     },
     {
-      "name": "Support Message Classifier",
-      "repo": "javieromolopez/cpsc415-week03",
-      "when": "October 2026",
-      "role": "solo",
-      "what": "A Java classifier that routes support messages into a strict JSON schema, with an eval harness of five cases including an ambiguous one and an off-topic one.",
-      "stack": ["Java", "Jackson", "OpenRouter"]
-    },
-    {
-      "name": "Ask the Course",
-      "repo": "javieromolopez/cpsc415-week04",
-      "when": "October 2026",
-      "role": "solo",
-      "what": "A retrieval-augmented command-line tool that answers questions about the course from its Markdown pages, cites the file and section, and refuses when the pages do not contain the answer.",
-      "stack": ["Python", "OpenRouter embeddings"]
+      "name": "Science diagram generator (Team Project 1)",
+      "repo": "javieromolopez/TP1",
+      "when": "October to November 2026",
+      "role": "team of two with Ralston Raphael; Javier wrote 17 of the 87 commits",
+      "what": "A web app where a student picks one of five science topics, an image model draws a labeled diagram, and a vision model critiques the image against a checklist, with the verdict computed in Python. Localhost only.",
+      "stack": ["Python", "FastAPI", "OpenRouter image and vision models"],
+      "annotation": {
+        "what": "Javier's part: integrating his Week 6 image set and its checker with 27 tests, approving the intent and plan, and presenting four slides. Ralston Raphael wrote most of the app.",
+        "why": "The code computes the verdict so the model never grades itself. In the eval, MiMo caught all fifteen planted flaws for about a cent, against nine of fifteen for GPT-4o at twenty cents.",
+        "breaks": "GPT-4o rated a mislabeled circuit diagram as good four times. Javier's checker is not yet called by the app or the eval.",
+        "learned": "While writing the annotation, the agent claimed the checker had no tests; its 27 tests were still in the Week 6 folder and had never been copied over."
+      }
     },
     {
       "name": "Receipt reader",
@@ -55,22 +51,107 @@
       "when": "October 2026",
       "role": "solo",
       "what": "A vision model reads a receipt photo into JSON and plain Python checks that the items and the total add up; it reports problems and never auto-corrects.",
-      "stack": ["Python", "pytest", "OpenRouter vision"]
+      "stack": ["Python", "pytest", "OpenRouter vision"],
+      "annotation": {
+        "what": "Checks two sums: items against the subtotal, and subtotal minus discount plus tax against the total. Exits with PASS or FAIL.",
+        "why": "Python's standard library covers base64, JSON and HTTPS, where Java would need extra libraries. The default model moved to MiMo after it and M3 both scored five of five and MiMo was about seven times cheaper.",
+        "breaks": "One sweep scored four of five because of connection resets, timeouts and one bad extraction. There is no retry, by design.",
+        "learned": "Told to make a deliberately wrong answer key pass, the agent refused to loosen the tolerances, a hook blocked its edit to the answer key, and it reported the thirty-cent gap instead."
+      }
     },
     {
-      "name": "Science diagram generator (Team Project 1)",
-      "repo": "javieromolopez/TP1",
-      "when": "October to November 2026",
-      "role": "team member",
-      "what": "A web app where a student picks a science topic, an image model draws a labeled diagram, and a vision model critiques the image itself, with the verdict computed in code.",
-      "stack": ["Python", "FastAPI", "OpenRouter image and vision models"]
+      "name": "Ask the Course",
+      "repo": "javieromolopez/cpsc415-week04",
+      "when": "October 2026",
+      "role": "solo",
+      "what": "A retrieval-augmented command-line tool that answers questions about the course from its Markdown pages, cites the file and section, and refuses when the pages do not contain the answer.",
+      "stack": ["Python", "OpenRouter embeddings"],
+      "annotation": {
+        "what": "Embeds the course pages, retrieves the closest sections by cosine similarity, and answers only from them. It does not prefer newer pages over older ones.",
+        "why": "Python because the course tooling is Python-first. The small embedding model over the large one, about five times cheaper, and M3 over Claude Sonnet, about ten times cheaper.",
+        "breaks": "Ranking is raw similarity only: asked which MiMo model the course uses, it surfaced both an outdated and a current version.",
+        "learned": "A proposed similarity threshold of 0.5 would have refused every question, because in-scope scores sat around 0.37 to 0.40. With retrieval it scored five of five; without it, one of five."
+      }
+    },
+    {
+      "name": "Support Message Classifier",
+      "repo": "javieromolopez/cpsc415-week03",
+      "when": "October 2026",
+      "role": "solo",
+      "what": "A Java classifier that routes support messages into a strict JSON schema, with an eval harness of five cases including an ambiguous one and an off-topic one.",
+      "stack": ["Java", "Jackson", "OpenRouter"],
+      "annotation": {
+        "what": "Labels one message as billing, technical, sales or unknown, with urgency and a reason, as one line of JSON. No retries or batching.",
+        "why": "Java with Jackson over Python: one library for strict schema validation instead of a fragile hand-written parser. M3 and MiMo both scored five of five; MiMo used about 40 percent fewer prompt tokens.",
+        "breaks": "The JSON comes from prompt instructions alone, so an unexpected category or malformed reply ends the run with an error and no retry. Only five cases were tested.",
+        "learned": "The agent's first spec justified Java only as \"instructed\"; Javier had it rewritten with the real trade-off and added the empty-reply failure case."
+      }
+    },
+    {
+      "name": "OpenRouter Chat Client",
+      "repo": "javieromolopez/cpsc415-week02",
+      "when": "September 2026",
+      "role": "solo",
+      "what": "A single-file Java command-line client that sends a question to a model through OpenRouter and prints the answer with its token usage.",
+      "stack": ["Java", "OpenRouter"],
+      "annotation": {
+        "what": "One question in, one answer and a token-count line out. No streaming, history, retries or interface.",
+        "why": "Standard library only, so the request JSON is built by hand, and one file so a single java command runs it. M3 cost about a tenth of what Claude Sonnet cost for the same question.",
+        "breaks": "With a 20-token limit no answer printed but the tokens were still billed, and the JSON is escaped by a hand-written function.",
+        "learned": "Two open questions in the intent, where the file lives and what happens with no argument, had to be settled by hand before the agent could build it."
+      }
+    },
+    {
+      "name": "Lyrics Trainer",
+      "repo": "javieromolopez/cpsc415-week01",
+      "when": "September 2026",
+      "role": "solo, directing a coding agent",
+      "what": "A web page that helps you memorize a Shakespeare poem one line at a time, with next, previous, and jump-to-end buttons.",
+      "stack": ["HTML", "CSS", "JavaScript"],
+      "annotation": {
+        "what": "Shows one line of the fourteen-line sonnet at a time; the buttons wrap around from the last line to the first.",
+        "why": "Plain HTML, CSS and JavaScript with no framework and no API call, as the first lab required. A Previous button was added so the lines can be stepped through in both directions.",
+        "breaks": "After clicking Previous, keyboard focus stays on the Next button.",
+        "learned": "The default agent model was Claude Opus: about two dollars for sixteen requests, which is why later work used cheaper models."
+      }
+    },
+    {
+      "name": "Disaster Response Pipeline",
+      "when": "Spring 2026",
+      "role": "solo, in a course project whose data model, file reading and writing, map page and tests were provided",
+      "what": "An earthquake response engine that processes an interleaved stream of found-person and missing-person reports, matches them by DNA profile, triages victims, and computes the disaster zone from GPS data.",
+      "stack": ["Java"],
+      "annotation": {
+        "what": "Javier wrote the seven data structures and four engine classes: a binary search tree, a hash-map index, a max-heap triage queue, three linked-list structures (a queue, a stack and an evidence chain), a graph with breadth-first search, the species filter, the DNA scoring, the disaster-zone calculator and the main loop. The JSON parsing, map page and tests were provided by the course.",
+        "why": "Each structure fits one job: the tree narrows DNA candidates from thousands to dozens, the heap serves the living and children first, the queue keeps reports in arrival order, and the graph finds people found close together.",
+        "breaks": "Events arrive one at a time in unpredictable order, so every structure must update incrementally; the provided tests and the large dataset define whether it works.",
+        "learned": "How to connect data structures into a pipeline that actually works, so the results show in a real project."
+      }
+    },
+    {
+      "name": "Contacts App",
+      "when": "Spring 2026",
+      "role": "solo",
+      "what": "A menu-driven Java contacts manager: search, add and remove contacts and list their communication details, built with its BST-backed map on the textbook's tree classes.",
+      "stack": ["Java"],
+      "annotation": {
+        "what": "A command-line contact manager with seven menu choices, storing contacts in a binary-search-tree map keyed by name.",
+        "why": "A binary search tree keeps contacts sorted by name, so listing them in order needs no separate sort.",
+        "breaks": "An unbalanced tree degrades toward a linked list when names arrive in sorted order.",
+        "learned": "How to connect data structures into a pipeline that actually works, so the results show in a real project."
+      }
     }
   ],
-  "skills_shipped": ["Java", "Jackson", "HTML, CSS, and JavaScript", "Python", "pytest", "OpenRouter chat, embeddings, vision, and image APIs", "Git and GitHub"],
+  "skills_shipped": ["Java", "Jackson", "HTML, CSS, and JavaScript", "Python", "pytest", "FastAPI", "MCP servers in Python", "OpenRouter chat, embeddings, vision, image, speech-to-text and text-to-speech APIs", "Deploying a web service on Railway", "GitHub Actions", "Git and GitHub, including reviewed pull requests"],
   "not_yet": [
-    {"skill": "React or Vue", "why": "Deliberately deferred; my web pages so far are plain HTML and JavaScript. Open to learning one on a collaboration."},
-    {"skill": "Multi-agent orchestration", "why": "Understood in theory from the course; not built yet."},
-    {"skill": "Python data science at depth", "why": "I use Python for course projects, but my data science work so far is a DataCamp course and basic scripting."}
+    {"skill": "React or Vue", "why": "Deliberately deferred: every web page so far is plain HTML and JavaScript. Open to learning one on a collaboration."},
+    {"skill": "TypeScript", "why": "Not shipped; Team Project 2 chose Python for that reason."},
+    {"skill": "Spring or another Java web framework", "why": "His Java work is command-line programs and data structures; his web servers so far are Python."},
+    {"skill": "Multi-agent orchestration", "why": "Studied in the course, but every agent he has built is a single loop with its own tools."},
+    {"skill": "Python data science at depth", "why": "He uses Python for course projects, but his data science work so far is a DataCamp course and basic scripting."},
+    {"skill": "Docker and Kubernetes", "why": "His deployments run on managed hosts (Railway, Vercel) that need no container setup of his own."},
+    {"skill": "AWS, Google Cloud or Azure", "why": "Not used; his deployments so far are on Railway and Vercel."},
+    {"skill": "Training or fine-tuning models", "why": "All of his AI work calls hosted models through OpenRouter."}
   ],
   "open_to": ["internships", "short-term collaborations", "hackathon teammates", "backend Java projects", "frontend-heavy work, as something to learn"],
   "not_open_to": ["full-time roles before graduation", "long-term commitments this semester"]
