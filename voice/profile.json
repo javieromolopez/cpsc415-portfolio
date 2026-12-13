@@ -174,7 +174,7 @@
         "what": "Javier implemented six methods of the binary-search-tree map (insertAtExternal, removeExternal, keySet, values, entrySet and toString) and completed the contacts app. The course provided the skeleton, the tree classes, the tests and the rest of the map.",
         "why": "The assignment required a BST-backed map; it keeps contacts sorted by name, so listing them in order needs no separate sort.",
         "breaks": "An unbalanced tree degrades toward a linked list when names arrive in sorted order.",
-        "learned": "How to connect data structures into a pipeline that actually works, so the results show in a real project."
+        "learned": "Together with the Disaster Response project, it reinforced when to use which data structure: a binary search tree, a hash map, a queue or linked nodes, each chosen for the case it handles best."
       }
     }
   ],
