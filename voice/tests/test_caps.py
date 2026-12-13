@@ -16,6 +16,7 @@ from caps import (
     MAX_QUESTION_CHARS,
     RateLimiter,
     allowed_origins,
+    client_ip,
     cors_headers,
     handle,
 )
@@ -82,9 +83,10 @@ def test_a_question_one_character_too_long_gets_413_and_no_model_call():
 def test_a_huge_typed_body_is_refused_before_it_is_read():
     read = []
     headers = {"Origin": SITE, "Content-Length": "50000000"}
-    status, _, _ = handle("/api/ask", headers, lambda n: read.append(n) or b"", "1.2.3.4",
-                          FakeBot().answer, FakeBot().voice_turn, limiter=RateLimiter(), now=0, env=ENV)
+    status, payload, _ = handle("/api/ask", headers, lambda n: read.append(n) or b"", "1.2.3.4",
+                                FakeBot().answer, FakeBot().voice_turn, limiter=RateLimiter(), now=0, env=ENV)
     assert status == 413 and read == []
+    assert payload["error"] == f"question too long (50000000 bytes); the limit is {MAX_QUESTION_CHARS} characters"
 
 
 def test_an_empty_question_gets_400_and_no_model_call():
@@ -163,3 +165,31 @@ def test_cors_headers_only_for_an_allowed_origin():
     assert cors_headers(SITE, ENV)["Access-Control-Allow-Origin"] == SITE
     assert cors_headers("https://evil.example", ENV) == {}
     assert cors_headers(None, ENV) == {}
+
+
+def test_an_empty_recording_gets_400_and_no_model_call():
+    """An accidental tap sends no audio; transcribing nothing would still be a billed call."""
+    status, _, _, bot = call(path="/api/voice", body=b"", ctype="audio/webm")
+    assert status == 400 and bot.heard == []
+
+
+class FakeHandler:
+    def __init__(self, headers, address="9.9.9.9"):
+        self.headers, self.client_address = headers, (address, 5000)
+
+
+def test_locally_the_socket_address_is_used_not_a_header_the_client_sets():
+    h = FakeHandler({"x-forwarded-for": "1.1.1.1"})
+    assert client_ip(h, env={}) == "9.9.9.9"
+
+
+def test_on_vercel_the_hosts_header_is_used():
+    h = FakeHandler({"x-real-ip": "5.6.7.8", "x-forwarded-for": "1.1.1.1"})
+    assert client_ip(h, env={"VERCEL": "1"}) == "5.6.7.8"
+
+
+def test_the_limiter_forgets_an_address_once_its_window_is_empty():
+    limiter = RateLimiter()
+    assert limiter.allow("1.2.3.4", now=0.0)
+    assert limiter.allow("5.6.7.8", now=1000.0)
+    assert "1.2.3.4" not in limiter.hits
