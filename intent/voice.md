@@ -35,3 +35,5 @@ A visitor to the portfolio site can ask the chatbot a question out loud and hear
 - If the transcriber turns my name into a different word, the chatbot still answers the question (the name is not needed to answer). The checker flags it; nothing at runtime does. Is that acceptable for a portfolio site? (Proposed: yes, and the visitor sees the transcript.)
 
 **Approved by:** Javier Romo, November 6, 2026
+
+**Amended December 13, 2026:** the Java chatbot was never built. The Python chatbot answers, with Javier's own profile in `voice/profile.json` since November 10 (`spec.md`, "December 13: language change"; `intent/profile-site.md`, "Amended December 13, 2026").
